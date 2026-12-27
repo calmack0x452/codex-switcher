@@ -11,6 +11,7 @@ import {
   type SecretStoreAdapter,
 } from "./secrets/store";
 import { formatExpiry, getStatus } from "./status";
+import { writeAuthFile } from "./auth";
 import type { OAuthPayload } from "./types";
 
 const createInMemorySecretStoreAdapter = (
@@ -109,6 +110,23 @@ describe("getStatus", () => {
   it("returns empty accounts when no config exists", async () => {
     const status = await getStatus();
     expect(status.accounts).toHaveLength(0);
+  });
+
+  it.skipIf(process.platform === "win32")("uses V2 status and never falls back to stale V1 auth on failure", async () => {
+    const payload = { accountId: "legacy", access: "a", refresh: "r", expires: 100 };
+    await writeAuthFile(payload);
+    const cli = path.join(testDir, "opencode");
+    const version = "#!/bin/sh\nif [ \"$1\" = --version ]; then echo 'opencode v2.6.7'; exit 0; fi\n";
+    await writeFile(cli, version + `echo '[{"integrationID":"openai","id":"cred_a","active":true,"value":{"type":"oauth","metadata":{"accountID":"native"}}}]'\n`, { mode: 0o700 });
+    setPaths({ openCodeCli: cli });
+    expect((await getStatus()).opencodeAuth.accountId).toBe("native");
+
+    await writeFile(cli, version + "echo fake-secret >&2\nexit 1\n");
+    await expect(writeAuthFile({ ...payload, accountId: "new" })).rejects.toThrow(/^OpenCode auth export failed\. Check your OpenCode CLI and service\.$/);
+    expect((await getStatus()).opencodeAuth.source).toBe("unavailable");
+
+    await writeFile(cli, "#!/bin/sh\necho 1.2.3\n");
+    expect((await getStatus()).opencodeAuth.accountId).toBe("legacy");
   });
 
   it("returns account status with secure-store data", async () => {

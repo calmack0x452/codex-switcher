@@ -40,6 +40,14 @@ export const registerStatusCommand = (program: Command): void => {
           }
         }
 
+        const oc = status.opencodeAuth;
+        if (oc.source === "v2") {
+          const label = status.accounts.find((account) => account.accountId === oc.accountId)?.label;
+          process.stdout.write(`\nOpenCode V2: ${oc.exists ? label ?? oc.accountId ?? "unknown" : "not connected"}\n`);
+        } else if (oc.source === "unavailable") {
+          process.stdout.write("\nOpenCode: unavailable\n");
+        }
+
         const usageSpinner = p.spinner();
         const accountWord = status.accounts.length === 1 ? "account" : "accounts";
         usageSpinner.start(`Fetching usage for ${status.accounts.length} ${accountWord}...`);

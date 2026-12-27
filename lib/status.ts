@@ -6,6 +6,7 @@ import {
   type RuntimeCapabilities,
 } from "./platform/capabilities";
 import { getPaths } from "./paths";
+import { openCodeV2, readCredentials } from "./opencode";
 import {
   getSecretStoreAdapter,
   isMissingSecretStoreEntryError,
@@ -29,7 +30,7 @@ export type AuthFileStatus = {
 
 export type StatusInfo = {
   accounts: AccountStatus[];
-  opencodeAuth: AuthFileStatus;
+  opencodeAuth: AuthFileStatus & { source?: "v2" | "unavailable" };
   codexAuth: AuthFileStatus;
   piAuth: AuthFileStatus;
   capabilities: RuntimeCapabilities;
@@ -64,7 +65,16 @@ export const formatExpiry = (expiresAt: number | null): string => {
   return `expires in ${formatDuration(remaining)}`;
 };
 
-const readOpenCodeAuthAccount = async (): Promise<AuthFileStatus> => {
+const readOpenCodeAuthAccount = async (): Promise<StatusInfo["opencodeAuth"]> => {
+  try {
+    const run = openCodeV2();
+    if (run) {
+      const active = readCredentials(run).find((entry) => entry.active);
+      return { source: "v2", exists: !!active, accountId: active?.value.metadata?.accountID ?? null };
+    }
+  } catch {
+    return { source: "unavailable", exists: false, accountId: null };
+  }
   const { authPath } = getPaths();
   if (!existsSync(authPath)) {
     return { exists: false, accountId: null };

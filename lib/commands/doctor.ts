@@ -788,13 +788,14 @@ export const registerDoctorCommand = (program: Command): void => {
           return match?.label ?? accountId;
         };
 
-        process.stdout.write("\nAuth files:\n");
+        process.stdout.write("\nAuth targets:\n");
 
         const ocStatus = status.opencodeAuth.exists
           ? `active: ${resolveLabel(status.opencodeAuth.accountId)}`
-          : "not found";
+          : status.opencodeAuth.source === "unavailable" ? "unavailable" : "not found";
         process.stdout.write(`  OpenCode: ${ocStatus}\n`);
-        process.stdout.write(`    Path: ${paths.authPath}\n`);
+        if (!status.opencodeAuth.source) process.stdout.write(`    Path: ${paths.authPath}\n`);
+        if (status.opencodeAuth.source === "v2") process.stdout.write("    Source: OpenCode V2\n");
 
         const cxStatus = status.codexAuth.exists
           ? `active: ${resolveLabel(status.codexAuth.accountId)}`

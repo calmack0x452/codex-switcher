@@ -46,7 +46,7 @@ export const writeSwitchSummary = (
 export const writeUpdatedAuthSummary = (
   result: Pick<WriteAuthResult, "targetResults">,
 ): void => {
-  process.stdout.write("Updated active auth files:\n");
+  process.stdout.write("Updated active auth targets:\n");
   for (const line of getAuthTargetSummaryLines(result)) {
     process.stdout.write(`${line}\n`);
   }

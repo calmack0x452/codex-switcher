@@ -367,7 +367,7 @@ const handleStatus = async (): Promise<void> => {
 
   const ocStatus = status.opencodeAuth.exists
     ? `active: ${status.opencodeAuth.accountId ?? "unknown"}`
-    : "not found";
+    : status.opencodeAuth.source === "unavailable" ? "unavailable" : "not found";
   const cxStatus = status.codexAuth.exists
     ? `active: ${status.codexAuth.accountId ?? "unknown"}`
     : "not found";
@@ -375,7 +375,7 @@ const handleStatus = async (): Promise<void> => {
     ? `active: ${status.piAuth.accountId ?? "unknown"}`
     : "not found";
 
-  p.log.info(`Auth files:`);
+  p.log.info(`Auth targets:`);
   p.log.message(`  OpenCode: ${ocStatus}`);
   p.log.message(`  Codex CLI: ${cxStatus}`);
   p.log.message(`  Pi Agent: ${piStatus}`);

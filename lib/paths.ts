@@ -10,6 +10,7 @@ export type PathConfig = {
   configDir: string;
   configPath: string;
   authPath: string;
+  openCodeCli?: string | null;
   codexAuthPath: string;
   piAuthPath: string;
 };
@@ -71,6 +72,7 @@ export const createTestPaths = (testDir: string): PathConfig => ({
   configDir: path.join(testDir, "config"),
   configPath: path.join(testDir, "config", "accounts.json"),
   authPath: path.join(testDir, "auth", "auth.json"),
+  openCodeCli: null,
   codexAuthPath: path.join(testDir, "codex", "auth.json"),
   piAuthPath: path.join(testDir, "pi", "auth.json"),
 });

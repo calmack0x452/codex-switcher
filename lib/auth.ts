@@ -3,6 +3,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { DEFAULT_AUTH_TARGETS } from "./auth-targets";
 import { getPaths } from "./paths";
+import { openCodeV2, switchOpenCodeV2 } from "./opencode";
 import type { AuthTarget, OAuthPayload } from "./types";
 
 const readExistingJson = async (filePath: string): Promise<Record<string, unknown>> => {
@@ -17,6 +18,8 @@ const readExistingJson = async (filePath: string): Promise<Record<string, unknow
 };
 
 export const writeAuthFile = async (payload: OAuthPayload): Promise<void> => {
+  const run = openCodeV2();
+  if (run) return switchOpenCodeV2(run, payload);
   const { authPath } = getPaths();
   const authDir = path.dirname(authPath);
   await mkdir(authDir, { recursive: true });

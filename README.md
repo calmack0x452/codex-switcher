@@ -36,7 +36,7 @@ So: switching between two $20 plans is the poor man's $100 plan for OpenAI. ^^
 ## Supported Configurations
 
 - **OpenAI Plus & Pro subscription accounts**: Log in to multiple OpenAI OAuth accounts and switch the active credentials.
-- **OpenCode auth target**: Writes active credentials to `~/.local/share/opencode/auth.json`.
+- **OpenCode auth target**: Switches native OpenCode V2 credentials or updates the V1 auth file.
 - **Pi Agent auth target**: Writes active credentials to `~/.pi/agent/auth.json` (or `$PI_CODING_AGENT_DIR/auth.json`).
 - **Codex CLI auth target**: Writes active credentials to `~/.codex/auth.json` when `id_token` is available.
 
@@ -70,8 +70,8 @@ This exposes the `cdx` binary globally.
    - `cdx status`
    - `cdx switch`
    - `cdx relogin <account-id-or-label>`
-4. Confirm auth files are written correctly after switching:
-   - `~/.local/share/opencode/auth.json` (or `$XDG_DATA_HOME/opencode/auth.json`)
+4. Check the selected targets after switching:
+   - OpenCode: `cdx status` (V2) or `~/.local/share/opencode/auth.json` (V1)
    - `~/.codex/auth.json`
    - `~/.pi/agent/auth.json` (or `$PI_CODING_AGENT_DIR/auth.json`)
 5. Credentials are stored in macOS Keychain.
@@ -87,8 +87,8 @@ Windows support is **test-ready** and suitable for friend/beta testing, but is n
    - `cdx status`
    - `cdx switch`
    - `cdx relogin <account-id-or-label>`
-4. Confirm auth files are written correctly after switching:
-   - `%LOCALAPPDATA%\\opencode\\auth.json`
+4. Check the selected targets after switching:
+   - OpenCode: `cdx status` (V2) or `%LOCALAPPDATA%\\opencode\\auth.json` (V1)
    - `%USERPROFILE%\\.codex\\auth.json`
    - `%USERPROFILE%\\.pi\\agent\\auth.json` (or `%PI_CODING_AGENT_DIR%\\auth.json`)
 5. If prompted about secure-store fallback, explicitly choose whether to allow it for testing.
@@ -106,8 +106,8 @@ Linux support is **test-ready** and suitable for friend/beta testing, but is not
    - `cdx status`
    - `cdx switch`
    - `cdx relogin <account-id-or-label>`
-5. Confirm auth files are written correctly after switching:
-   - `~/.local/share/opencode/auth.json` (or `$XDG_DATA_HOME/opencode/auth.json`)
+5. Check the selected targets after switching:
+   - OpenCode: `cdx status` (V2) or `~/.local/share/opencode/auth.json` (V1)
    - `~/.codex/auth.json`
    - `~/.pi/agent/auth.json` (or `$PI_CODING_AGENT_DIR/auth.json`)
 6. If prompted about secure-store fallback, explicitly choose whether to allow it for testing.
@@ -173,7 +173,7 @@ cdx migrate-secrets
 | `cdx switch <id>` | Switch to specific account |
 | `cdx switch <id> --targets opencode,codex` | Override managed auth targets for this switch only |
 | `cdx targets` | Show managed auth targets |
-| `cdx targets opencode` | Manage only OpenCode auth files |
+| `cdx targets opencode` | Manage only OpenCode credentials |
 | `cdx targets opencode codex` | Manage multiple auth targets (`opencode`, `codex`, `pi`) |
 | `cdx label` | Label an account (interactive) |
 | `cdx label <account> <label>` | Assign label directly |
@@ -234,17 +234,28 @@ Completions include command names, options, `--secret-store` values, and account
 - **macOS/Linux:** `~/.config/cdx/accounts.json` (or `$XDG_CONFIG_HOME/cdx/accounts.json`)
 - **Windows:** `%APPDATA%\\cdx\\accounts.json`
 
+### OpenCode V2
+
+Keep `opencode` on `PATH`. With V2 (tested on 2.6.7), `cdx switch <id> --targets opencode`
+reads OpenAI credentials with `opencode auth export openai`, imports credentials via stdin
+when needed, and verifies the active account after switching. `cdx status` shows OpenCode's
+active account separately from the `cdx` selection.
+
+`cdx` reuses matching credentials with a later expiry and only removes superseded credentials
+it created. Accounts added directly in OpenCode are preserved. A V2 command failure stops the
+switch. With V1 or no `opencode` executable on `PATH`, `cdx` uses the legacy file below.
+
 ### Auth file paths
 
 #### macOS / Linux
 
-- **OpenCode:** `~/.local/share/opencode/auth.json` (or `$XDG_DATA_HOME/opencode/auth.json`)
+- **OpenCode V1:** `~/.local/share/opencode/auth.json` (or `$XDG_DATA_HOME/opencode/auth.json`)
 - **Codex CLI:** `~/.codex/auth.json`
 - **Pi Agent:** `~/.pi/agent/auth.json` (or `$PI_CODING_AGENT_DIR/auth.json`)
 
 #### Windows
 
-- **OpenCode:** `%LOCALAPPDATA%\\opencode\\auth.json`
+- **OpenCode V1:** `%LOCALAPPDATA%\\opencode\\auth.json`
 - **Codex CLI:** `%USERPROFILE%\\.codex\\auth.json`
 - **Pi Agent:** `%USERPROFILE%\\.pi\\agent\\auth.json` (or `%PI_CODING_AGENT_DIR%\\auth.json`)
 
